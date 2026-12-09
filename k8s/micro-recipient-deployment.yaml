@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: micro-recipient
-          image: micro-recipient:v1
+          image: micro-recipient:v2
           imagePullPolicy: Never
           ports:
             - containerPort: 8082

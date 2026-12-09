@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-recipient-canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: micro-recipient
+      version: canary
+  template:
+    metadata:
+      labels:
+        app: micro-recipient
+        version: canary
+    spec:
+      containers:
+        - name: micro-recipient
+          image: micro-recipient:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_RABBITMQ_HOST
+              value: rabbitmq
+            - name: SCHEDULER_INTERVAL_MS
+              value: "5000"

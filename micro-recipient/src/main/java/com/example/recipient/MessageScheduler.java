@@ -27,18 +27,15 @@ public class MessageScheduler {
 
     @Scheduled(fixedRateString = "${app.scheduler.interval-ms}")
     public void pollMessages() {
-        log.info("Recipient scheduler triggered — polling RabbitMQ queue '{}'", queueName);
-        int count = 0;
+        log.info("Recipient v2 scheduler triggered — polling 1 message from '{}'", queueName);
         try {
-            Object raw;
-            while ((raw = rabbitTemplate.receiveAndConvert(queueName)) != null) {
+            Object raw = rabbitTemplate.receiveAndConvert(queueName);
+            if (raw != null) {
                 String message = raw.toString();
                 messageStore.add(message);
-                count++;
-                log.info("Collected message from RabbitMQ: '{}'", message);
-            }
-            if (count == 0) {
-                log.info("No new messages in RabbitMQ queue '{}'", queueName);
+                log.info("Collected 1 message from RabbitMQ: '{}'", message);
+            } else {
+                log.info("No new message in RabbitMQ queue '{}'", queueName);
             }
         } catch (Exception e) {
             log.error("Failed to poll RabbitMQ queue '{}': {}", queueName, e.getMessage());

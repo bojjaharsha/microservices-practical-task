@@ -1,6 +1,5 @@
 package com.example.recipient;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import org.springframework.stereotype.Component;
@@ -14,12 +13,8 @@ public class MessageStore {
         messages.add(message);
     }
 
-    public List<String> drainAll() {
-        List<String> result = new ArrayList<>();
-        String msg;
-        while ((msg = messages.poll()) != null) {
-            result.add(msg);
-        }
-        return result;
+    public List<String> pollOne() {
+        String msg = messages.poll();
+        return msg != null ? List.of(msg) : List.of();
     }
 }

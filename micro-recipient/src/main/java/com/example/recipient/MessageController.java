@@ -18,9 +18,8 @@ public class MessageController {
 
     @GetMapping("/message")
     public List<String> getMessages() {
-        List<String> drained = messageStore.drainAll();
-        log.info("GET /message called — returning {} message(s) and clearing list: {}",
-                drained.size(), drained);
-        return drained;
+        List<String> single = messageStore.pollOne();
+        log.info("GET /message (v2 single-message) called — returning: {}", single);
+        return single;
     }
 }

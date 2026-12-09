@@ -21,19 +21,19 @@ public class CollectorScheduler {
 
     @Scheduled(fixedRateString = "${app.scheduler.interval-ms}")
     public void collectMessages() {
-        log.info("Collector v2 scheduler triggered — calling GET /message on micro-recipient");
+        log.info("Collector v3 scheduler triggered (5*N = 25s) — calling GET /message");
         try {
             List<String> messages = recipientClient.getMessages();
             if (messages == null || messages.isEmpty()) {
-                log.info("Collector v2 received no new messages");
+                log.info("Collector v3 received no message");
                 return;
             }
-            for (String msg : messages) {
-                SavedMessage saved = repository.save(new SavedMessage(msg, Instant.now()));
-                log.info("Saved message to Postgres with id={}: '{}'", saved.getId(), saved.getMessage());
-            }
+            String singleMessage = messages.get(0);
+            SavedMessage saved = repository.save(new SavedMessage(singleMessage, Instant.now()));
+            log.info("Collector v3 saved 1 message to Postgres (id={}): '{}'",
+                    saved.getId(), saved.getMessage());
         } catch (Exception e) {
-            log.error("Failed to fetch or save messages: {}", e.getMessage());
+            log.error("Failed to fetch or save message: {}", e.getMessage());
         }
     }
 }
