@@ -13,3 +13,12 @@ spring:
 app:
   rabbitmq:
     queue: ${APP_RABBITMQ_QUEUE:notifications}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}

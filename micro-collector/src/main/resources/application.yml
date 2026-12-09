@@ -10,3 +10,12 @@ app:
     url: ${RECIPIENT_URL:http://micro-recipient:8082}
   scheduler:
     interval-ms: ${SCHEDULER_INTERVAL_MS:10000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}

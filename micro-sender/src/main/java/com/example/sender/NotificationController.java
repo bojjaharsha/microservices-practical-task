@@ -15,12 +15,15 @@ public class NotificationController {
     private static final Logger log = LoggerFactory.getLogger(NotificationController.class);
 
     private final RabbitTemplate rabbitTemplate;
+    private final CustomMetricsService customMetricsService;
     private final String queueName;
 
     public NotificationController(
             RabbitTemplate rabbitTemplate,
+            CustomMetricsService customMetricsService,
             @Value("${app.rabbitmq.queue}") String queueName) {
         this.rabbitTemplate = rabbitTemplate;
+        this.customMetricsService = customMetricsService;
         this.queueName = queueName;
     }
 
@@ -29,6 +32,7 @@ public class NotificationController {
         log.info("POST /notification received from user='{}' with message='{}'",
                 request.user(), request.message());
         rabbitTemplate.convertAndSend(queueName, request.message());
+        customMetricsService.incrementNotificationsSent();
         log.info("Message added to RabbitMQ queue '{}': '{}'", queueName, request.message());
         return ResponseEntity.ok("Notification queued successfully");
     }
