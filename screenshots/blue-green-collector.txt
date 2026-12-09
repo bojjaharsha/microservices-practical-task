@@ -1,0 +1,37 @@
+https://screenshot.corp.google.com/image/14c0a85qnak1o.png
+
+both Blue & Green pods 
+terminal output:
+@bojjaharsha ➜ /workspaces/microservices-practical-task (feature/microservices-practical-task) $ kubectl get deployments,pods -l app=micro-collector --show-labels
+kubectl patch service micro-collector -p '{"spec":{"selector":{"app":"micro-collector","version":"green"}}}'
+kubectl describe service micro-collector | grep -E "Name:|Selector:|Endpoints:"
+kubectl scale deployment micro-collector-blue --replicas=0
+
+kubectl port-forward svc/micro-sender 8081:8081 >/tmp/pf-sender.log 2>&1 &
+PF1=$!
+kubectl port-forward svc/micro-visualizer 8084:8084 >/tmp/pf-vis.log 2>&1 &
+PF2=$!
+sleep 2
+curl -s -X POST http://localhost:8081/notification \
+  -H "Content-Type: application/json" \
+  -d '{"user": "BlueGreen Tester", "message": "Saved to Postgres by micro-collector v2!"}'
+echo ""
+sleep 16
+curl -s http://localhost:8084/saved-messages
+echo ""
+kill $PF1 $PF2
+NAME                                         READY   STATUS    RESTARTS   AGE   LABELS
+pod/micro-collector-blue-6ddf46c59-dxrd8     1/1     Running   0          27m   app=micro-collector,pod-template-hash=6ddf46c59,version=blue
+pod/micro-collector-green-847b4c54fc-d44td   1/1     Running   0          16s   app=micro-collector,pod-template-hash=847b4c54fc,version=green
+service/micro-collector patched
+Name:                     micro-collector
+Selector:                 app=micro-collector,version=green
+Endpoints:                10.244.0.9:8083
+deployment.apps/micro-collector-blue scaled
+[1] 105788
+[2] 105812
+Notification queued successfully
+[{"id":1,"message":"Saved to Postgres by micro-collector v2!","receivedAt":"2026-12-09T19:21:45.578542Z"}]
+[1]-  Terminated              kubectl port-forward svc/micro-sender 8081:8081 > /tmp/pf-sender.log 2>&1
+[2]+  Terminated              kubectl port-forward svc/micro-visualizer 8084:8084 > /tmp/pf-vis.log 2>&1
+@bojjaharsha ➜ /workspaces/microservices-practical-task (feature/microservices-practical-task) $ 

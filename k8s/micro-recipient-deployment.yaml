@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-recipient
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: micro-recipient
+      version: stable
+  template:
+    metadata:
+      labels:
+        app: micro-recipient
+        version: stable
+    spec:
+      containers:
+        - name: micro-recipient
+          image: micro-recipient:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_RABBITMQ_HOST
+              value: rabbitmq
+            - name: SCHEDULER_INTERVAL_MS
+              value: "5000"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: micro-recipient
+spec:
+  selector:
+    app: micro-recipient
+  ports:
+    - port: 8082
+      targetPort: 8082

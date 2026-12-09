@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-visualizer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: micro-visualizer
+  template:
+    metadata:
+      labels:
+        app: micro-visualizer
+    spec:
+      containers:
+        - name: micro-visualizer
+          image: micro-visualizer:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8084
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/microdb
+            - name: SPRING_DATASOURCE_USERNAME
+              value: microuser
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: micropassword
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: micro-visualizer
+spec:
+  selector:
+    app: micro-visualizer
+  ports:
+    - port: 8084
+      targetPort: 8084
