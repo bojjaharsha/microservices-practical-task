@@ -1,0 +1,5 @@
+rootProject.name = 'microservices-practical-task'
+include 'micro-sender'
+include 'micro-recipient'
+include 'micro-collector'
+include 'micro-visualizer'

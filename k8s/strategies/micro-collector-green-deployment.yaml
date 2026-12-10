@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-collector-green
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: micro-collector
+      version: green
+  template:
+    metadata:
+      labels:
+        app: micro-collector
+        version: green
+    spec:
+      containers:
+        - name: micro-collector
+          image: micro-collector:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8083
+          env:
+            - name: RECIPIENT_URL
+              value: http://micro-recipient:8082
+            - name: SCHEDULER_INTERVAL_MS
+              value: "10000"
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/microdb
+            - name: SPRING_DATASOURCE_USERNAME
+              value: microuser
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: micropassword

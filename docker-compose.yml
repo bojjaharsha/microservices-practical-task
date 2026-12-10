@@ -1,0 +1,85 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sender
+      - recipient
+
+  micro-sender:
+    build:
+      context: .
+      dockerfile: micro-sender/Dockerfile
+    container_name: micro-sender
+    ports:
+      - "8081:8081"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - sender
+
+  micro-recipient:
+    build:
+      context: .
+      dockerfile: micro-recipient/Dockerfile
+    container_name: micro-recipient
+    ports:
+      - "8082:8082"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - recipient
+
+  micro-collector:
+    build:
+      context: .
+      dockerfile: micro-collector/Dockerfile
+    container_name: micro-collector
+    ports:
+      - "8083:8083"
+    depends_on:
+      - micro-recipient
+    networks:
+      - recipient
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - sender
+      - recipient
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning/datasources/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+    depends_on:
+      - prometheus
+    networks:
+      - recipient
+
+networks:
+  sender:
+    driver: bridge
+  recipient:
+    driver: bridge

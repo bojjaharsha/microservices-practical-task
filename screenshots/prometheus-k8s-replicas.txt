@@ -1,0 +1,15 @@
+//all 3 micro-collector pods + micro-visualizer up
+
+@bojjaharsha ➜ /workspaces/microservices-practical-task (feature/microservices-practical-task) $ kubectl port-forward svc/prometheus 9090:9090 >/tmp/pf-prom.log 2>&1 &
+PF=$!
+sleep 3
+curl -s http://localhost:9090/api/v1/targets | python3 -c "import sys,json; data=json.load(sys.stdin)['data']['activeTargets']; [print(t['labels']['job'], t['labels'].get('pod','(service)'), t['scrapeUrl'], t['health'], t.get('lastError','')) for t in data]"
+kill $PF
+[1] 141538
+micro-collector micro-collector-5c6cb6546f-2sf8h http://10.244.0.21:8083/actuator/prometheus up 
+micro-collector micro-collector-5c6cb6546f-s664w http://10.244.0.22:8083/actuator/prometheus up 
+micro-collector micro-collector-5c6cb6546f-6g65d http://10.244.0.20:8083/actuator/prometheus up 
+micro-recipient (service) http://micro-recipient:8082/actuator/prometheus up 
+micro-sender (service) http://micro-sender:8081/actuator/prometheus up 
+micro-visualizer (service) http://micro-visualizer:8084/actuator/prometheus up 
+[1]+  Terminated              kubectl port-forward svc/prometheus 9090:9090 > /tmp/pf-prom.log 2>&1
